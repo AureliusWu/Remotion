@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { getMediaTools } from "./lib/media-tools.mjs";
@@ -102,25 +102,6 @@ if (profile === "hires-pcm") {
     seconds: edition.seconds,
     file: audio,
   });
-  const currentStoryboard = createHash("sha256")
-    .update(
-      readFileSync(
-        path.join(videoRoot, "effects", edition.name, "storyboard.json"),
-      ),
-    )
-    .digest("hex");
-  assert.equal(
-    master.storyboardSha256,
-    currentStoryboard,
-    "Lossless master is stale",
-  );
-  // The master builder and this packager bind the actual file, not only its path.
-  const expectedHash = master.sha256 ?? master.output?.sha256;
-  assert(expectedHash, "Master manifest is missing its WAV SHA256");
-  assert.equal(
-    createHash("sha256").update(readFileSync(audio)).digest("hex"),
-    expectedHash,
-  );
 } else {
   assert(
     values.audio && values["atmos-evidence"],

@@ -6,6 +6,8 @@ import test from "node:test";
 import { assertCurrentMaster } from "../lib/master-integrity.mjs";
 import { videoRoot } from "../lib/workflow-config.mjs";
 
+const sha = (value) => createHash("sha256").update(value).digest("hex");
+
 function fixture() {
   const parent = path.join(videoRoot, "out/workflow-fixtures");
   mkdirSync(parent, { recursive: true });
@@ -15,7 +17,6 @@ function fixture() {
     "public/ai-weekly/voiceover-manifest.json": '{"voice":"original"}',
     "out/cache/line.wav": "original line samples",
   };
-  const sha = (value) => createHash("sha256").update(value).digest("hex");
   for (const [name, content] of Object.entries(files)) {
     mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
     writeFileSync(path.join(root, name), content);
@@ -43,6 +44,16 @@ function fixture() {
 }
 test("a master binds the actual script, voice manifest, source samples and WAV", () =>
   assert.doesNotThrow(() => assertCurrentMaster(fixture())));
+test("checks the complete master across chunk boundaries and a short final read", () => {
+  const input = fixture();
+  const payload = Buffer.alloc(768 * 1024 + 17, 0xab);
+  input.master.sha256 = sha(payload);
+  writeFileSync(input.file, payload);
+  assertCurrentMaster(input);
+  payload[payload.length - 1] ^= 1;
+  writeFileSync(input.file, payload);
+  assert.throws(() => assertCurrentMaster(input), /WAV checksum mismatch/);
+});
 test("regenerating narration with unchanged words invalidates the old master", () => {
   const input = fixture();
   writeFileSync(

@@ -1,9 +1,6 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
 import path from "node:path";
-const hash = (file) =>
-  createHash("sha256").update(readFileSync(file)).digest("hex");
+import { fileSha256 as hash } from "./file-sha256.mjs";
 const normalize = (value) => String(value ?? "").replaceAll("\\", "/");
 export function assertEditionVideoSource({
   report,

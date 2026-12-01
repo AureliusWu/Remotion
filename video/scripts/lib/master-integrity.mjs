@@ -1,10 +1,6 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
 import path from "node:path";
-
-const digest = (file) =>
-  createHash("sha256").update(readFileSync(file)).digest("hex");
+import { fileSha256 as digest } from "./file-sha256.mjs";
 
 // A matching script alone is insufficient: the same words can be regenerated
 // with another voice/model. Bind every retained source before publishing audio.
