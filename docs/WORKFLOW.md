@@ -121,7 +121,7 @@ npm run workflow -- package --edition ai-weekly --platform douyin --profile hire
 原稿和配音清单SHA须与当前期一致，避免把同规格的其他视频配上本期旁白。
 母带清单的全部原始输入在封装前后重新核对，改过配音或原句样本就必须重建母带。
 项目自带FFmpeg可编码PCM24并封装MOV；FLAC/ALAC需要另接具备相应能力的编码器。
-PCM24视频保存在 `out/workflow-packages/<edition>/hires-pcm/`，标准MP4不会被覆盖。
+PCM24视频保存在 `out/workflow-packages/<edition>/hires-pcm/`，标准MP4不会被覆盖。源视频和 WAV 母版按块计算 SHA-256，封装前后均核对实际文件。
 封装后完整解码、核验48kHz/24bit/双声道，并比较10800个原视频包的SHA，确认画面未经重编码。
 平台标记与投稿后转码识别须另行验证，文件参数通过不等于原生高解析录音认证。
 
