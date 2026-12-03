@@ -4,7 +4,7 @@
 [![Version](https://img.shields.io/github/v/tag/AureliusWu/Remotion?sort=semver&style=flat-square&label=version)](https://github.com/AureliusWu/Remotion/tags) [![Last commit](https://img.shields.io/github/last-commit/AureliusWu/Remotion?style=flat-square)](https://github.com/AureliusWu/Remotion/commits/main)
 <!-- project-badges:end -->
 
-用于 Remotion 视频生成、Studio 预览、动画开发和本地渲染验证。`video/` 是唯一 npm 工程根。
+用于 Remotion 视频生成、Studio 预览、动画开发和本地渲染验证。`video/` 是唯一 npm 工程根；从该目录使用已提交的 `package-lock.json` 运行 `npm ci`，不要在仓库根目录或作品子目录重复安装。
 
 ## 当前作品
 
@@ -19,6 +19,8 @@
 - `SmokeTest`：基础渲染与环境联调样例。
 
 ## 开发与验证
+
+推荐 Node.js 24 与 CI 保持一致。常规本地验证无需配置账号或投稿凭据。
 
 ```powershell
 cd video
@@ -35,7 +37,7 @@ npm run workflow -- qa --edition ai-weekly --platform all --quick
 npm run workflow -- smoke
 ```
 
-日常输出位于 `video/out/`，不进入 Git。
+日常输出位于 `video/out/`，不进入 Git。[CI](.github/workflows/ci.yml) 在 Ubuntu 和 Windows 上检查依赖、静帧和短片导出；这些检查不等于完整成片验收或投稿成功。
 
 统一命令、标准AAC／无损母带／外部Atmos分支及本地与GitHub的验收边界见 [工作流说明](docs/WORKFLOW.md)。
 
