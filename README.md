@@ -39,6 +39,9 @@ npm run workflow -- smoke
 
 日常输出位于 `video/out/`，不进入 Git。[CI](.github/workflows/ci.yml) 在 Ubuntu 和 Windows 上检查依赖、静帧和短片导出；这些检查不等于完整成片验收或投稿成功。
 
+合成无损音频测试使用 Python 3.12 和独立的[固定版本依赖](video/scripts/lossless-master-requirements.txt)。
+本地配音和投稿适配器的可选路径见[环境变量示例](.env.example)。
+
 统一命令、标准AAC／无损母带／外部Atmos分支及本地与GitHub的验收边界见 [工作流说明](docs/WORKFLOW.md)。
 
 B 站待审核包、人工确认与投稿状态回查见 [B 站投稿工作流](docs/BILIBILI-PUBLISHING.md)。
