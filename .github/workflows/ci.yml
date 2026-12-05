@@ -94,7 +94,9 @@ jobs:
       - name: Install pinned lossless fixture dependencies
         id: lossless_deps
         if: ${{ !cancelled() && steps.python_setup.outcome == 'success' }}
-        run: python -m pip install --disable-pip-version-check --no-input -r scripts/lossless-master-requirements.txt 2>&1 | tee out/workflow-ci/logs/lossless-dependencies.log
+        run: |
+          python -m pip install --disable-pip-version-check --no-input --no-deps -r scripts/lossless-master-requirements.txt 2>&1 | tee out/workflow-ci/logs/lossless-dependencies.log
+          python -m pip check 2>&1 | tee -a out/workflow-ci/logs/lossless-dependencies.log
       - name: Test synthetic lossless master fixtures only
         id: lossless_fixtures
         if: ${{ !cancelled() && steps.lossless_deps.outcome == 'success' }}

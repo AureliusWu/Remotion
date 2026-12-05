@@ -12,6 +12,8 @@
 - 使用逐帧动画。独立场景、图层和旁白保持独立 JSX 节点，方便在 Studio 编辑。
 - 从 `video/` 使用 `npm ci` 安装。修改依赖清单时提交同目录锁文件；不要在根目录或作品子目录引入第二套 npm 依赖。
 - Remotion 配套包使用 `npx remotion add` 添加并固定到工程版本，不靠改上游代码隐藏告警。
+- 语音、模型路径与本地投稿适配器的覆盖项见
+  [环境变量示例](.env.example)，登录文件放在仓库外。CI 的 Python 依赖只覆盖合成音频测试。
 - 完成前运行适用的版本检查、ESLint/TypeScript、构建、静帧及音频检查，并实际验证 Studio。
   `video/scripts/verify-composition.mjs` 可复用检查 1080p 合成的帧率、时长、抽样帧和旁白。
 - 在 `docs/VIDEO-ENGINEERING-LOG.md` 追加问题、原因、修复、验证与可复用经验；来源记录
