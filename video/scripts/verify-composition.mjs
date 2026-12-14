@@ -7,6 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { getMediaTools } from "./lib/media-tools.mjs";
+import { selectQaFrames } from "./lib/qa-frames.mjs";
 
 // Exercise the real bundler, Chromium renderer and local audio files.
 // This command creates QA stills and a report, not an MP4 export.
@@ -16,6 +17,7 @@ const { values, positionals } = parseArgs({
     seconds: { type: "string" },
     fps: { type: "string" },
     frames: { type: "string" },
+    "browser-executable": { type: "string" },
     voiceover: { type: "string" },
     width: { type: "string" },
     height: { type: "string" },
@@ -28,7 +30,7 @@ const width = values.width === undefined ? 1920 : Number(values.width);
 const height = values.height === undefined ? 1080 : Number(values.height);
 if (!id || !/^[a-zA-Z0-9_-]+$/.test(id) || !(seconds > 0) || !(fps > 0)) {
   throw new Error(
-    "Usage: node scripts/verify-composition.mjs ID --seconds=60 --fps=60 [--width=1080 --height=1920] [--frames=180,1080] [--voiceover=china-genai/voiceover-manifest.json]",
+    "Usage: node scripts/verify-composition.mjs ID --seconds=60 --fps=60 [--width=1080 --height=1920] [--frames=180,1080] [--browser-executable=PATH] [--voiceover=china-genai/voiceover-manifest.json]",
   );
 }
 if (
@@ -59,13 +61,20 @@ const onBrowserLog = (entry) => {
 };
 
 try {
+  const frames = selectQaFrames(
+    values.frames,
+    report.expected.durationInFrames,
+  );
   console.log(`Bundling ${id} once for all QA frames...`);
   const serveUrl = await bundle({
     entryPoint: path.join(root, "src/index.ts"),
     outDir: path.join(outputDir, "bundle"),
     rspack: true,
   });
-  browser = await openBrowser("chrome", { logLevel: "error" });
+  browser = await openBrowser("chrome", {
+    logLevel: "error",
+    browserExecutable: values["browser-executable"] ?? null,
+  });
   const compositions = await getCompositions({
     serveUrl,
     inputProps: {},
@@ -81,20 +90,7 @@ try {
   report.actual = Object.fromEntries(
     Object.keys(report.expected).map((key) => [key, composition[key]]),
   );
-  const frames = values.frames
-    ? values.frames.split(",").map(Number)
-    : [
-        0,
-        Math.floor(composition.durationInFrames / 2),
-        composition.durationInFrames - 1,
-      ];
   for (const frame of frames) {
-    if (
-      !Number.isInteger(frame) ||
-      frame < 0 ||
-      frame >= composition.durationInFrames
-    )
-      throw new Error(`Invalid QA frame ${frame}`);
     const output = path.join(
       outputDir,
       `frame-${String(frame).padStart(4, "0")}.png`,

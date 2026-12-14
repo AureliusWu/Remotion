@@ -37,6 +37,8 @@ npm run workflow -- qa --edition ai-weekly --platform all --quick
 npm run workflow -- smoke
 ```
 
+单合成抽帧示例：`node scripts/verify-composition.mjs SmokeTest --seconds=6 --fps=30 --frames=0,90,179`。从第 0 帧开始计数；空项或越界会在打包前报错，重复帧只渲染一次。默认由 Remotion 管理浏览器；离线环境可用 `--browser-executable=路径` 指向本机可信、兼容的 Chromium 可执行文件。
+
 日常输出位于 `video/out/`，不进入 Git。[CI](.github/workflows/ci.yml) 在 Ubuntu 和 Windows 上检查依赖、静帧和短片导出；这些检查不等于完整成片验收或投稿成功。
 
 合成无损音频测试使用 Python 3.12 和独立的[固定版本依赖](video/scripts/lossless-master-requirements.txt)。
